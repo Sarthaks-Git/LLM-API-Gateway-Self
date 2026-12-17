@@ -1,0 +1,27 @@
+# Local infrastructure for development.
+# Start: docker compose up -d     Stop: docker compose down
+services:
+  mongo:
+    image: mongo:7                  # official MongoDB 7 image
+    ports:
+      - "27017:27017"               # host:container
+    volumes:
+      - mongo-data:/data/db         # keep the database between restarts
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s                 # run the check every 10 s
+      timeout: 5s                   # fail the check if it takes longer than 5 s
+      retries: 5                    # 5 failures in a row = "unhealthy"
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo-data:                        # a named volume Docker manages for you
